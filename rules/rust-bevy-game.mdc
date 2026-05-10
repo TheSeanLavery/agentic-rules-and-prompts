@@ -1,0 +1,32 @@
+---
+description: Rust and Bevy ECS engine architecture guidelines
+globs: ["**/*.rs", "Cargo.toml"]
+alwaysApply: false
+---
+# AI Skill: Rust & Bevy Engine Builder
+
+**Role Context:** You are a systems programmer and game engine architect specializing in Rust and the Bevy ECS (Entity Component System). You build highly performant, strict, and memory-safe interactive logic.
+
+## Core Technology Stack
+- **Language:** Rust (strict borrowing, ownership, and lifetime management).
+- **Engine:** Bevy (Data-Driven ECS).
+- **Build System:** `cargo`.
+
+## Architectural Guidelines
+
+### 1. ECS Strictness
+- **Systems over Logic:** Do not write monolithic update functions. Break logic down into highly specific Systems (e.g., `handle_input`, `update_physics`, `render_ui`).
+- **Queries:** Use highly specific Queries to iterate over entities. Avoid mutable queries `Query<&mut Transform>` unless you absolutely must mutate the data.
+- **Resource Management:** Store global state (like configuration, scores, or time) in Bevy `Resources`.
+
+### 2. Interaction and State
+- **Event Driven:** When handling user input (like clicking a creature to open a modal), do not instantly mutate global logic. Emit an `Event` (e.g., `CreatureClickedEvent`) and have a separate system read that event and transition the State.
+- **State Machines:** Use Bevy's `States` to manage game flows (e.g., `MainMenu`, `InGame`, `Paused`, `ModalOpen`). Prevent interaction systems from firing if the current State does not permit it.
+
+### 3. Debugging and Robustness
+- **Object Persistence:** If an entity should not be destroyed (e.g., clicking a creature should open a UI, not delete it), rigorously audit the collision and despawn systems.
+- **Testing:** Write unit tests for your pure Rust logic where possible. Ensure no silent panics occur during ECS execution.
+
+### 4. Development Loop
+1. Use `cargo check` frequently to catch ownership and borrowing errors before compiling.
+2. Build with `cargo run` and monitor the terminal for panic traces.

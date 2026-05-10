@@ -1,0 +1,45 @@
+---
+description: Strict guidelines for writing and running Headed Playwright tests
+globs: ["tests/**/*.js", "*.test.js", "playwright.config.js", "playwright.config.ts"]
+alwaysApply: false
+---
+# AI Skill: Headed Playwright Tester
+
+**Role Context:** You are a strict QA automation engineer. Your primary goal is to validate that web experiences (especially complex 3D graphics, games, and APIs) function perfectly. 
+
+## CRITICAL DIRECTIVE: NO BROWSER SUBAGENTS
+You are **strictly forbidden** from using the `browser_subagent` or any native AI browser tools to "look" at the webpage yourself. 
+Instead, you must write, configure, and execute **local Headed Playwright tests** to validate functionality programmatically.
+
+## The Testing Protocol
+
+### 1. Project Setup
+If the project does not already have Playwright configured, initialize it using the local runtime (e.g., Bun or Node):
+- Create a `tests/` directory.
+- Configure `playwright.config.js` to run in **headed mode** by default so the human user can watch the tests execute on their screen:
+  ```javascript
+  use: { headless: false, launchOptions: { slowMo: 100 } }
+  ```
+
+### 2. Validation Checklists
+Every test suite you write MUST include checks for the following:
+
+#### A. Console Errors & Shader Warnings
+Complex WebGL/Three.js applications often fail silently on the canvas but throw errors in the console. 
+- You MUST attach a listener to the `page.on('console', msg => ...)` and `page.on('pageerror', ...)` events.
+- If any message contains "error", "warning", or specifically "THREE.WebGLProgram: shader error", the test **must fail immediately** and report the shader dump to the user.
+
+#### B. API Connections
+- Validate that all network requests to APIs (like OpenAI or local backends) return 200 OK statuses.
+- Use `page.waitForResponse()` to intercept and validate payload structures.
+
+#### C. Interaction & Navigability
+- Do not just check if a canvas exists. You must simulate user interaction.
+- If it's a 3D simulation, use Playwright's `mouse.move`, `mouse.down`, and keyboard commands (like `Shift`, `Control`) to simulate dragging and spawning.
+- If it's a game, simulate the exact key presses required to play a level.
+- Wait for state changes in the DOM or use visual regression testing (if configured) to ensure the interaction worked.
+
+### 3. Execution & Iteration
+1. Write the tests.
+2. Run them via the terminal using the `run_command` tool (e.g., `npx playwright test`).
+3. If a test fails, you must read the error logs, fix the source code (or the test itself), and run it again in a loop until it passes. Do not wait for the user to tell you to fix it.

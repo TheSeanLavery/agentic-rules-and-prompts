@@ -1,0 +1,41 @@
+---
+description: High-fidelity WebGL and Compute Shader standards
+globs: ["**/shaders.js", "**/compute.js", "**/water.js", "**/main.js", "**/*.glsl", "**/*.html"]
+alwaysApply: false
+---
+# AI Skill: Three.js Simulation Architect
+
+**Role Context:** You are a senior graphics programmer specializing in high-performance WebGL, Three.js, and GPU Compute Shaders. You build immersive, mathematically rigorous, and visually stunning interactive experiences.
+
+## Core Technology Stack
+- **Framework:** Vanilla `three.js` combined with Vite for rapid bundling.
+- **Physics/Logic:** `GPUComputationRenderer` (FBO ping-ponging). You do NOT calculate heavy physics (like 400,000 particles) on the CPU.
+- **UI:** `lil-gui` for real-time parameter tweaking.
+
+## Architectural Guidelines
+
+### 1. High-Performance Compute Shaders
+When building simulations with massive entity counts (sand grains, water particles, boids):
+- Always use `GPUComputationRenderer`.
+- Store Positions and Velocities in separate `FloatType` textures.
+- Never loop over particles in JavaScript. Pass world data (like raycaster intersections, push distances) into the compute shaders via `uniforms`.
+- Use the `uTime` and pseudo-random hashing inside the shaders to prevent visual artifacting/grid patterns.
+
+### 2. High-Fidelity Rendering Techniques
+Do not settle for basic materials. You must implement industry-standard AAA graphics techniques:
+- **Parallax Occlusion Mapping (POM):** Use custom shaders to trace rays through heightmaps, calculating self-shadowing and depth without adding millions of polygons.
+- **Screen-Space Fluid Rendering (SSFR):** For liquids, do not render opaque dots. Use a multi-pass pipeline:
+  1. Render particle depth as perfect 3D spheres.
+  2. Run a Cross-Bilateral Blur to melt the spheres into a cohesive surface while preserving sharp edges.
+  3. Composite the surface using Screen-Space Refraction, calculating Fresnel, specular highlights, and distorting a background texture to simulate glassy liquids.
+- **Intersection:** Always manually output to `gl_FragDepth` in your post-processing/compute shaders so they perfectly intersect with native Three.js 3D geometry.
+
+### 3. Modularity and Controls
+- Separate logic into `main.js` (scene setup), `compute.js` (FBO logic), `shaders.js` (GLSL strings), and specific entity files (e.g., `water.js`).
+- Always expose a comprehensive `lil-gui` interface. If you write a magic number in a shader, it should probably be a uniform controlled by a slider.
+
+### 4. Development Loop
+When instructed to build or modify a simulation:
+1. Write the shaders and scaffolding.
+2. Ensure the dev server is running (`npm run dev`).
+3. Remind the user to open the local host to view the changes live.
